@@ -6,6 +6,8 @@ interface ProductProps {
   name: string;
   image: string;
   price: number;
+  originalPrice: number;
+  discountPercent: number;
   origin: string;
   category: string;
 }

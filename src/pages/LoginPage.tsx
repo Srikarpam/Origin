@@ -1,8 +1,7 @@
+
 import { useState } from "react";
-import { Link,useNavigate} from "react-router-dom";
-import {
-  signInWithEmailAndPassword,
-} from "firebase/auth";
+import { Link, useNavigate } from "react-router-dom";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 import { auth } from "../lib/firebase";
 import AuthLayout from "../components/auth/AuthLayout";
@@ -13,26 +12,48 @@ import SocialLogin from "../components/auth/SocialLogin";
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const [errorMessage, setErrorMessage] = useState("");
+
   const navigate = useNavigate();
 
- const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    setErrorMessage("");
 
-    console.log("Navigating to Home...");
+    if (!email.trim() || !password) {
+      setErrorMessage(
+        "Please enter your email address and password."
+      );
+      return;
+    }
 
+    try {
+      setLoading(true);
 
-    navigate("/home");
-  } catch (error: any) {
-    alert(error.message);
-  }
-};
+      await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+
+      navigate("/home");
+    } catch (error: any) {
+      console.error("Login error:", error);
+
+      setErrorMessage(
+        error.code === "auth/invalid-credential"
+          ? "Invalid email address or password."
+          : error.code === "auth/too-many-requests"
+          ? "Too many attempts. Please try again later."
+          : "Login failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <AuthLayout
@@ -40,7 +61,6 @@ const LoginPage = () => {
       subtitle="Login to continue shopping"
     >
       <form onSubmit={handleLogin}>
-
         <AuthInput
           label="Email Address"
           type="email"
@@ -57,32 +77,41 @@ const LoginPage = () => {
           onChange={setPassword}
         />
 
-        <div className="text-right mb-5">
-          <button
-            type="button"
+        <div className="mb-5 text-right">
+          <Link
+            to="/forgot-password"
             className="text-sm text-sky-600 hover:underline"
           >
             Forgot Password?
-          </button>
+          </Link>
         </div>
 
-        <AuthButton text="Login" />
+        {errorMessage && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {errorMessage}
+          </div>
+        )}
 
+        <AuthButton
+          text={loading ? "Logging in..." : "Login"}
+          disabled={loading}
+        />
       </form>
 
+      {/* Google Authentication */}
       <SocialLogin />
 
+      {/* Register Navigation */}
       <p className="mt-6 text-center text-slate-600">
         Don't have an account?
 
         <Link
           to="/register"
-          className="ml-2 text-sky-600 font-semibold hover:underline"
+          className="ml-2 font-semibold text-sky-600 hover:underline"
         >
           Register
         </Link>
       </p>
-
     </AuthLayout>
   );
 };

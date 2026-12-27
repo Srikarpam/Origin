@@ -1,409 +1,862 @@
-import { useRef,useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { updateProfile } from "firebase/auth";
+
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { sendPasswordResetEmail, updateProfile } from "firebase/auth";
 import { auth } from "../lib/firebase";
-import Navbar from "../component/HomePage/Navbar";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/$/, "");
+
+interface Address {
+  _id: string;
+  label: string;
+  fullName: string;
+  phone: string;
+  houseNumber: string;
+  street: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  isDefault: boolean;
+}
+
+interface Preferences {
+  orderUpdates: boolean;
+  deliveryUpdates: boolean;
+  promotionalOffers: boolean;
+}
+
+interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string | null;
+  preferences: Preferences;
+  addresses: Address[];
+  createdAt: string;
+}
+
+const defaultPreferences: Preferences = {
+  orderUpdates: true,
+  deliveryUpdates: true,
+  promotionalOffers: false,
+};
 
 const EditProfilePage = () => {
-    const [showPhotoOptions, setShowPhotoOptions] = useState(false);
-const [profileImage, setProfileImage] = useState<string | null>(null);
-
-const fileInputRef = useRef<HTMLInputElement>(null);
-const [photoRemoved, setPhotoRemoved] = useState(false);
-
-const handleImageSelect = (
-  event: React.ChangeEvent<HTMLInputElement>
-) => {
-  const file = event.target.files?.[0];
-
-  if (!file) return;
-
-  // Allow only image files
-  if (!file.type.startsWith("image/")) {
-    setError("Please select a valid image.");
-    return;
-  }
-
-  // Limit image size to 5 MB
-  if (file.size > 5 * 1024 * 1024) {
-    setError("Image size should be less than 5 MB.");
-    return;
-  }
-
-  const imageUrl = URL.createObjectURL(file);
-
-  setProfileImage(imageUrl);
-  setPhotoRemoved(false);
-  setShowPhotoOptions(false);
-  setError("");
-
-  // Allow selecting the same image again
-  event.target.value = "";
-};
   const navigate = useNavigate();
-  const user = auth.currentUser;
 
-  const [fullName, setFullName] = useState(
-    user?.displayName || ""
-  );
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
 
-  const [orderUpdates, setOrderUpdates] = useState(true);
-  const [deliveryUpdates, setDeliveryUpdates] = useState(true);
-  const [promotionalOffers, setPromotionalOffers] = useState(false);
+  const [preferences, setPreferences] =
+    useState<Preferences>(defaultPreferences);
 
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleSave = async () => {
+  // =====================================================
+  // FETCH LOGGED-IN USER PROFILE
+  // =====================================================
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchProfile = async () => {
+      try {
+        const user = auth.currentUser;
+
+        if (!user) {
+          navigate("/login");
+          return;
+        }
+
+        const token = await user.getIdToken();
+
+        const response = await fetch(
+          `${API_URL}/users/profile`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Unable to load your profile"
+          );
+        }
+
+        if (!isMounted) return;
+
+        const userData: UserProfile = result.data;
+
+        setProfile(userData);
+        setFullName(userData.name || "");
+        setPhone(userData.phone || "");
+
+        setDateOfBirth(
+          userData.dateOfBirth
+            ? new Date(userData.dateOfBirth)
+                .toISOString()
+                .slice(0, 10)
+            : ""
+        );
+
+        setPreferences({
+          ...defaultPreferences,
+          ...(userData.preferences || {}),
+        });
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Something went wrong while loading your profile"
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate]);
+
+  // =====================================================
+  // UPDATE NOTIFICATION PREFERENCES
+  // =====================================================
+
+  const togglePreference = (key: keyof Preferences) => {
+    setPreferences((previous) => ({
+      ...previous,
+      [key]: !previous[key],
+    }));
+  };
+
+  // =====================================================
+  // SAVE PROFILE
+  // =====================================================
+
+  const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    const user = auth.currentUser;
+
     if (!user) {
-      setError("Please log in first.");
+      navigate("/login");
       return;
     }
 
-    if (!fullName.trim()) {
+    const cleanName = fullName.trim();
+    const cleanPhone = phone.trim();
+
+    if (!cleanName) {
       setError("Please enter your full name.");
       return;
     }
 
-    if (phone && !/^[0-9]{10}$/.test(phone)) {
-      setError("Please enter a valid 10-digit phone number.");
+    if (
+      cleanPhone &&
+      !/^\+?[0-9\s-]{10,15}$/.test(cleanPhone)
+    ) {
+      setError("Please enter a valid phone number.");
       return;
     }
 
-    setLoading(true);
-    setError("");
-    setSuccess("");
+    if (dateOfBirth && dateOfBirth > new Date().toISOString().slice(0, 10)) {
+      setError("Date of birth cannot be in the future.");
+      return;
+    }
 
     try {
-      await updateProfile(user, {
-        displayName: fullName.trim(),
-      });
+      setSaving(true);
 
-      setSuccess("Profile updated successfully.");
+      const token = await user.getIdToken();
 
-      setTimeout(() => {
-        navigate("/profile");
-      }, 1200);
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      setError("Unable to update profile.");
+      const response = await fetch(
+        `${API_URL}/users/profile`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: cleanName,
+            phone: cleanPhone,
+            dateOfBirth: dateOfBirth || null,
+            preferences,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to save your profile"
+        );
+      }
+
+      // Keep Firebase display name in sync with MongoDB.
+      let firebaseSyncFailed = false;
+
+      if (user.displayName !== cleanName) {
+        try {
+          await updateProfile(user, {
+            displayName: cleanName,
+          });
+        } catch (firebaseError) {
+          console.error(
+            "Firebase display name update failed:",
+            firebaseError
+          );
+
+          firebaseSyncFailed = true;
+        }
+      }
+
+      setProfile(result.data);
+
+      setSuccess(
+        firebaseSyncFailed
+          ? "Your profile was saved, but your Firebase display name could not be updated. Please try again later."
+          : "Your profile has been updated successfully!"
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while saving your profile"
+      );
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
+  // =====================================================
+  // PASSWORD RESET
+  // =====================================================
+
+  const handlePasswordReset = async () => {
+    const email = auth.currentUser?.email;
+
+    setError("");
+    setSuccess("");
+
+    if (!email) {
+      setError("No email address is associated with your account.");
+      return;
+    }
+
+    try {
+      setResetLoading(true);
+
+      await sendPasswordResetEmail(auth, email);
+
+      setSuccess(
+        `Password reset instructions have been sent to ${email}.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to send password reset email"
+      );
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  // =====================================================
+  // LOADING SCREEN
+  // =====================================================
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-10 h-10 border-4 border-[#082D50] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-gray-500">
+            Loading your profile...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const defaultAddress = profile?.addresses?.find(
+    (address) => address.isDefault
+  );
+
+  const initials = fullName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+
+  const customerSince = profile?.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric",
+      })
+    : "O-Kart customer";
+
+  // =====================================================
+  // MAIN PAGE
+  // =====================================================
+
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-800">
-      <Navbar />
+    <div className="min-h-screen bg-[#F7F8FA]">
 
-      <div className="max-w-2xl mx-auto px-6 py-10">
+      {/* PAGE HEADER */}
 
-        {/* Back */}
-        <button
-          onClick={() => navigate("/profile")}
-          className="flex items-center gap-2 text-orange-600 hover:text-orange-700 mb-6 font-medium"
-        >
-          <span className="text-2xl">←</span>
-          Back to Profile
-        </button>
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
 
-        <div className="bg-white rounded-3xl shadow-lg p-8">
+          <div className="flex items-center gap-2 text-sm text-gray-400 mb-3">
+            <Link
+              to="/"
+              className="hover:text-[#E87924] transition"
+            >
+              Home
+            </Link>
 
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold">
+            <span>/</span>
+
+            <Link
+              to="/profile"
+              className="hover:text-[#E87924] transition"
+            >
+              My Account
+            </Link>
+
+            <span>/</span>
+
+            <span className="text-[#082D50] font-medium">
               Edit Profile
+            </span>
+          </div>
+
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#082D50]">
+              Account Settings
             </h1>
 
-            <p className="text-gray-500 mt-2">
-              Manage your personal information
+            <p className="text-sm text-gray-500 mt-1">
+              Manage your personal information and preferences.
             </p>
           </div>
-
-          
-{/* Profile Photo */}
-<div className="flex flex-col items-center mb-10">
-
-  {/* Profile Image Preview */}
-  <div className="w-36 h-36 rounded-full overflow-hidden bg-orange-100 flex items-center justify-center border-4 border-orange-100 shadow-sm">
-    {profileImage ? (
-      <img
-        src={profileImage}
-        alt="Profile"
-        className="w-full h-full object-cover"
-      />
-    ) : user?.photoURL && !photoRemoved ? (
-      <img
-        src={user.photoURL}
-        alt="Profile"
-        className="w-full h-full object-cover"
-      />
-    ) : (
-      <span className="text-6xl">👤</span>
-    )}
-  </div>
-
-  {/* Change Photo Button */}
-  <button
-    type="button"
-    onClick={() => setShowPhotoOptions(true)}
-    className="mt-4 text-orange-600 hover:text-orange-700 font-semibold transition"
-  >
-    📷 Change Photo
-  </button>
-
-  {/* Hidden Image Input */}
-  <input
-    ref={fileInputRef}
-    type="file"
-    accept="image/*"
-    capture="user"
-    onChange={handleImageSelect}
-    className="hidden"
-  />
-
-</div>
-
-{/* Change Photo Popup */}
-{showPhotoOptions && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-
-    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-
-      {/* Popup Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">
-          Change Profile Photo
-        </h2>
-
-        <button
-          type="button"
-          onClick={() => setShowPhotoOptions(false)}
-          className="text-gray-500 hover:text-gray-800 text-2xl"
-        >
-          ×
-        </button>
-      </div>
-
-      {/* Choose Image */}
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
-        className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-orange-50 transition"
-      >
-        <span className="text-2xl">🖼️</span>
-        <span className="font-medium">
-          Choose Photo / Take Photo
-        </span>
-      </button>
-
-      {/* Remove Photo */}
-      {(profileImage || (user?.photoURL && !photoRemoved)) && (
-        <button
-          type="button"
-          onClick={() => {
-            setProfileImage(null);
-            setPhotoRemoved(true);
-            setShowPhotoOptions(false);
-          }}
-          className="w-full flex items-center gap-4 p-4 rounded-xl text-red-600 hover:bg-red-50 transition"
-        >
-          <span className="text-2xl">🗑️</span>
-          <span className="font-medium">
-            Remove Photo
-          </span>
-        </button>
-      )}
-
-      {/* Cancel */}
-      <button
-        type="button"
-        onClick={() => setShowPhotoOptions(false)}
-        className="w-full mt-4 rounded-xl bg-gray-100 py-3 font-medium hover:bg-gray-200 transition"
-      >
-        Cancel
-      </button>
-
-    </div>
-  </div>
-)}
-          {/* Personal Information */}
-          <div>
-
-            <h2 className="text-xl font-semibold mb-5">
-              Personal Information
-            </h2>
-
-            <div className="space-y-5">
-
-              {/* Full Name */}
-              <div>
-                <label className="block font-medium mb-2">
-                  Full Name
-                </label>
-
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) =>
-                    setFullName(e.target.value)
-                  }
-                  placeholder="Enter your full name"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block font-medium mb-2">
-                  Email Address
-                </label>
-
-                <input
-                  type="email"
-                  value={user?.email || ""}
-                  disabled
-                  className="w-full border border-gray-300 bg-gray-100 rounded-xl px-4 py-3 text-gray-500"
-                />
-
-                <p className="text-sm text-gray-500 mt-2">
-                  Email is managed by your account.
-                </p>
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="block font-medium mb-2">
-                  Phone Number
-                </label>
-
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) =>
-                    setPhone(
-                      e.target.value.replace(/\D/g, "").slice(0, 10)
-                    )
-                  }
-                  placeholder="Enter 10-digit phone number"
-                  maxLength={10}
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-              </div>
-
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="border-t border-gray-200 my-8" />
-
-          {/* Account Preferences */}
-          <div>
-
-            <h2 className="text-xl font-semibold mb-5">
-              Account Preferences
-            </h2>
-
-            <div className="space-y-4">
-
-              {/* Order Updates */}
-              <label className="flex items-center justify-between p-4 rounded-xl bg-stone-50 cursor-pointer">
-                <div>
-                  <p className="font-medium">
-                    Order updates
-                  </p>
-
-                  <p className="text-sm text-gray-500">
-                    Get updates about your orders
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  checked={orderUpdates}
-                  onChange={(e) =>
-                    setOrderUpdates(e.target.checked)
-                  }
-                  className="w-5 h-5 accent-orange-500"
-                />
-              </label>
-
-              {/* Delivery Updates */}
-              <label className="flex items-center justify-between p-4 rounded-xl bg-stone-50 cursor-pointer">
-                <div>
-                  <p className="font-medium">
-                    Delivery updates
-                  </p>
-
-                  <p className="text-sm text-gray-500">
-                    Get updates about your delivery
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  checked={deliveryUpdates}
-                  onChange={(e) =>
-                    setDeliveryUpdates(e.target.checked)
-                  }
-                  className="w-5 h-5 accent-orange-500"
-                />
-              </label>
-
-              {/* Promotional Offers */}
-              <label className="flex items-center justify-between p-4 rounded-xl bg-stone-50 cursor-pointer">
-                <div>
-                  <p className="font-medium">
-                    Promotional offers
-                  </p>
-
-                  <p className="text-sm text-gray-500">
-                    Receive offers and discounts from O-Kart
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  checked={promotionalOffers}
-                  onChange={(e) =>
-                    setPromotionalOffers(e.target.checked)
-                  }
-                  className="w-5 h-5 accent-orange-500"
-                />
-              </label>
-
-            </div>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <p className="text-red-500 text-sm mt-6">
-              {error}
-            </p>
-          )}
-
-          {/* Success */}
-          {success && (
-            <div className="mt-6 bg-green-100 text-green-700 rounded-xl p-4 text-center font-medium">
-              ✓ {success}
-            </div>
-          )}
-
-          {/* Save */}
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={loading}
-            className="w-full mt-8 bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white py-4 rounded-xl font-semibold transition"
-          >
-            {loading ? "Saving Changes..." : "Save Changes"}
-          </button>
 
         </div>
       </div>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+
+          {/* LEFT PROFILE CARD */}
+
+          <aside className="lg:col-span-4">
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+              <div className="h-24 bg-gradient-to-r from-[#082D50] to-[#14517D]" />
+
+              <div className="px-6 pb-6">
+
+                <div className="-mt-11 mb-4">
+                  <div className="w-22 h-22 w-[88px] h-[88px] rounded-2xl bg-[#F08A35] border-4 border-white flex items-center justify-center text-white text-2xl font-bold shadow-sm">
+                    {initials || "OK"}
+                  </div>
+                </div>
+
+                <h2 className="text-xl font-bold text-[#082D50] break-words">
+                  {fullName || "O-Kart Customer"}
+                </h2>
+
+                <p className="text-sm text-gray-500 mt-1 break-all">
+                  {profile?.email || auth.currentUser?.email}
+                </p>
+
+                <div className="mt-5 border-t border-gray-100 pt-5">
+
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="text-sm text-gray-500">
+                      Account status
+                    </span>
+
+                    <span className="text-xs font-semibold text-green-700 bg-green-50 px-3 py-1 rounded-full">
+                      Active
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm text-gray-500">
+                      Customer since
+                    </span>
+
+                    <span className="text-sm font-semibold text-[#082D50] text-right">
+                      {customerSince}
+                    </span>
+                  </div>
+
+                </div>
+
+                <div className="mt-6 p-4 rounded-xl bg-[#F7F9FC]">
+                  <p className="text-sm font-semibold text-[#082D50]">
+                    Welcome to O-Kart!
+                  </p>
+
+                  <p className="text-xs text-gray-500 mt-2 leading-5">
+                    Keep your account details updated for a smoother
+                    shopping and delivery experience.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+            {/* QUICK LINKS */}
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mt-5">
+
+              <h3 className="font-bold text-[#082D50] mb-4">
+                Account Navigation
+              </h3>
+
+              <div className="space-y-3">
+
+                <Link
+                  to="/profile"
+                  className="flex items-center justify-between text-sm text-gray-600 hover:text-[#E87924] transition"
+                >
+                  My Profile
+                  <span>→</span>
+                </Link>
+
+                <Link
+                  to="/saved-addresses"
+                  className="flex items-center justify-between text-sm text-gray-600 hover:text-[#E87924] transition"
+                >
+                  Saved Addresses
+                  <span>→</span>
+                </Link>
+
+                <Link
+                  to="/orders"
+                  className="flex items-center justify-between text-sm text-gray-600 hover:text-[#E87924] transition"
+                >
+                  My Orders
+                  <span>→</span>
+                </Link>
+
+              </div>
+            </div>
+
+          </aside>
+
+          {/* RIGHT CONTENT */}
+
+          <section className="lg:col-span-8">
+
+            <form onSubmit={handleSave} className="space-y-6">
+
+              {/* ALERT MESSAGES */}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {error}
+                </div>
+              )}
+
+              {success && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                >
+                  {success}
+                </div>
+              )}
+
+              {/* PERSONAL INFORMATION */}
+
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-7">
+
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-[#082D50]">
+                    Personal Information
+                  </h2>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    Update your basic account details.
+                  </p>
+                </div>
+
+                <div className="space-y-5">
+
+                  {/* FULL NAME */}
+
+                  <div>
+                    <label
+                      htmlFor="fullName"
+                      className="block text-sm font-semibold text-gray-700 mb-2"
+                    >
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      id="fullName"
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Enter your full name"
+                      maxLength={100}
+                      required
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#E87924] focus:ring-2 focus:ring-orange-100"
+                    />
+                  </div>
+
+                  {/* EMAIL */}
+
+                  <div>
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-semibold text-gray-700 mb-2"
+                    >
+                      Email Address
+                    </label>
+
+                    <input
+                      id="email"
+                      type="email"
+                      value={profile?.email || auth.currentUser?.email || ""}
+                      readOnly
+                      className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none cursor-not-allowed"
+                    />
+
+                    <p className="text-xs text-gray-400 mt-2">
+                      Your email is managed by your Firebase account
+                      and cannot be changed here.
+                    </p>
+                  </div>
+
+                  {/* PHONE */}
+
+                  <div>
+                    <label
+                      htmlFor="phone"
+                      className="block text-sm font-semibold text-gray-700 mb-2"
+                    >
+                      Phone Number
+                    </label>
+
+                    <input
+                      id="phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Enter your phone number"
+                      maxLength={15}
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#E87924] focus:ring-2 focus:ring-orange-100"
+                    />
+                  </div>
+
+                  {/* DATE OF BIRTH */}
+
+                  <div>
+                    <label
+                      htmlFor="dateOfBirth"
+                      className="block text-sm font-semibold text-gray-700 mb-2"
+                    >
+                      Date of Birth
+                    </label>
+
+                    <input
+                      id="dateOfBirth"
+                      type="date"
+                      value={dateOfBirth}
+                      max={new Date().toISOString().slice(0, 10)}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#E87924] focus:ring-2 focus:ring-orange-100"
+                    />
+
+                    <p className="text-xs text-gray-400 mt-2">
+                      Optional. Your date of birth is stored securely
+                      with your account details.
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* DEFAULT DELIVERY ADDRESS */}
+
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-7">
+
+                <div className="flex items-center justify-between gap-3 mb-5">
+
+                  <div>
+                    <h2 className="text-lg font-bold text-[#082D50]">
+                      Delivery Address
+                    </h2>
+
+                    <p className="text-sm text-gray-500 mt-1">
+                      Your currently selected default address.
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/saved-addresses"
+                    className="text-sm font-semibold text-[#E87924] hover:underline whitespace-nowrap"
+                  >
+                    Manage →
+                  </Link>
+
+                </div>
+
+                {defaultAddress ? (
+                  <div className="rounded-xl border border-gray-200 p-4">
+
+                    <div className="flex items-center justify-between gap-2 mb-3">
+
+                      <span className="font-semibold text-[#082D50]">
+                        {defaultAddress.label}
+                      </span>
+
+                      <span className="text-xs font-semibold text-green-700 bg-green-50 px-3 py-1 rounded-full">
+                        Default
+                      </span>
+
+                    </div>
+
+                    <p className="text-sm font-semibold text-gray-700">
+                      {defaultAddress.fullName}
+                    </p>
+
+                    <p className="text-sm text-gray-500 mt-1 leading-6">
+                      {defaultAddress.houseNumber},{" "}
+                      {defaultAddress.street},{" "}
+                      {defaultAddress.city},{" "}
+                      {defaultAddress.state} - {defaultAddress.pinCode}
+                    </p>
+
+                    <p className="text-sm text-gray-500 mt-2">
+                      Phone: {defaultAddress.phone}
+                    </p>
+
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center">
+
+                    <p className="text-sm font-semibold text-[#082D50]">
+                      No default delivery address
+                    </p>
+
+                    <p className="text-xs text-gray-500 mt-2">
+                      Add an address to make checkout easier.
+                    </p>
+
+                    <Link
+                      to="/saved-addresses"
+                      className="inline-block mt-4 bg-[#082D50] text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-[#12466D] transition"
+                    >
+                      Manage Addresses
+                    </Link>
+
+                  </div>
+                )}
+
+              </div>
+
+              {/* NOTIFICATION PREFERENCES */}
+
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-7">
+
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-[#082D50]">
+                    Notification Preferences
+                  </h2>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    Choose which updates you would like to receive.
+                  </p>
+                </div>
+
+                <div className="divide-y divide-gray-100">
+
+                  {/* ORDER UPDATES */}
+
+                  <PreferenceRow
+                    title="Order Updates"
+                    description="Receive updates about your orders and purchases."
+                    checked={preferences.orderUpdates}
+                    onChange={() => togglePreference("orderUpdates")}
+                  />
+
+                  {/* DELIVERY UPDATES */}
+
+                  <PreferenceRow
+                    title="Delivery Updates"
+                    description="Get notified about shipping and delivery progress."
+                    checked={preferences.deliveryUpdates}
+                    onChange={() => togglePreference("deliveryUpdates")}
+                  />
+
+                  {/* PROMOTIONAL OFFERS */}
+
+                  <PreferenceRow
+                    title="Promotional Offers"
+                    description="Receive offers, discounts and special promotions."
+                    checked={preferences.promotionalOffers}
+                    onChange={() => togglePreference("promotionalOffers")}
+                  />
+
+                </div>
+
+              </div>
+
+              {/* ACCOUNT SECURITY */}
+
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-7">
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                  <div>
+                    <h2 className="text-lg font-bold text-[#082D50]">
+                      Account Security
+                    </h2>
+
+                    <p className="text-sm text-gray-500 mt-1">
+                      Keep your account secure by updating your password.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePasswordReset}
+                    disabled={resetLoading || !auth.currentUser?.email}
+                    className="rounded-xl border border-[#082D50] px-5 py-2.5 text-sm font-semibold text-[#082D50] hover:bg-[#082D50] hover:text-white transition disabled:opacity-50"
+                  >
+                    {resetLoading
+                      ? "Sending..."
+                      : "Reset Password"}
+                  </button>
+
+                </div>
+
+                <p className="text-xs text-gray-400 mt-4">
+                  We'll send a password reset link to your registered email.
+                </p>
+
+              </div>
+
+              {/* SAVE / CANCEL */}
+
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-3">
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/profile")}
+                  disabled={saving}
+                  className="rounded-xl border border-gray-200 bg-white px-7 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-xl bg-[#E87924] px-8 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#D66B1D] transition disabled:opacity-60"
+                >
+                  {saving ? "Saving Changes..." : "Save Changes"}
+                </button>
+
+              </div>
+
+            </form>
+
+          </section>
+
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// =====================================================
+// REUSABLE NOTIFICATION PREFERENCE ROW
+// =====================================================
+
+interface PreferenceRowProps {
+  title: string;
+  description: string;
+  checked: boolean;
+  onChange: () => void;
+}
+
+const PreferenceRow = ({
+  title,
+  description,
+  checked,
+  onChange,
+}: PreferenceRowProps) => {
+  return (
+    <div className="flex items-center justify-between gap-4 py-5">
+
+      <div className="min-w-0">
+        <h3 className="text-sm font-semibold text-gray-800">
+          {title}
+        </h3>
+
+        <p className="text-xs text-gray-500 mt-1 leading-5">
+          {description}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={title}
+        onClick={onChange}
+        className={`relative flex-shrink-0 w-12 h-6 rounded-full transition-colors duration-200 ${
+          checked ? "bg-[#E87924]" : "bg-gray-300"
+        }`}
+      >
+        <span
+          className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${
+            checked ? "translate-x-6" : "translate-x-0"
+          }`}
+        />
+      </button>
+
     </div>
   );
 };
