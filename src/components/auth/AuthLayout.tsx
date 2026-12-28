@@ -58,8 +58,8 @@ const AuthLayout = ({
             </h1>
 
             <p className="mt-5 max-w-lg text-sm leading-7 text-blue-100 sm:text-base sm:leading-8">
-              Every Item carries a story of tradition, craftsmanship ,authenticity
-              and love.
+              Every Item carries a story of Tradition, Craftsmanship ,Authenticity
+              and Love.
             </p>
           </div>
 
