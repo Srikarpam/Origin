@@ -34,7 +34,7 @@ const ProductDetailPage = ({ user }: ProductDetailPageProps) => {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-3xl font-semibold">{product.name}</h2>
-              {product.verifiedOrigin ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Authenticity Verified</span> : null}
+              
             </div>
             <p className="mt-2 text-stone-600">Origin: {product.origin}</p>
             <p className="mt-6 text-sm leading-7 text-stone-600">{product.description}</p>

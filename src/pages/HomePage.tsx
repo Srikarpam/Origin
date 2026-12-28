@@ -8,7 +8,7 @@ import { useCart } from "../context/CartContext";
 import { products as localProducts } from "../data/products";
 
 import heroImage from "../assets/products/hero1.jpg";
-import logoBadge from "../assets/images/okart-logo-transparent.png";
+
 import srinidhiShop from "../assets/images/srinidhi-shop.jpg";
 import makingProcess from "../assets/images/making-process.jpg";
 import dryFruitPootharekulu from "../assets/images/dry-fruit-pootharekulu.jpg";

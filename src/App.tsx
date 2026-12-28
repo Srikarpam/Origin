@@ -7,7 +7,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 import HomePage from "./pages/HomePage";
-import ProductDetail from "./component/Pages/ProductDetail";
+
 import CartPage from "./component/Pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
@@ -60,8 +60,7 @@ function App() {
           element={<AddAddressPage />}
         />
 
-        {/* Products and Orders */}
-        <Route path="/product/:id" element={<ProductDetail />} />
+        
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route
           path="/order-success"
