@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { auth } from "../lib/firebase";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL || "https://okart-backend-li2v.onrender.com/api";
 import { products } from "../data/products";
 interface OrderItem {
   id: string;

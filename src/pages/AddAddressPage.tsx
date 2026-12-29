@@ -69,7 +69,7 @@ const AddAddressPage = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/${user.uid}/addresses`,
+        `https://okart-backend-li2v.onrender.com/api/users/${user.uid}/addresses`,
         {
           method: "POST",
           headers: {

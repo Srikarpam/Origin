@@ -30,7 +30,7 @@ const RegisterPage = () => {
     });
 
     // Send user to backend
-    const response = await fetch("http://localhost:5000/api/users", {
+    const response = await fetch("https://okart-backend-li2v.onrender.com/api/users", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -15,7 +15,7 @@ const AuthPage = () => {
 
     const result = await signInWithPopup(auth, googleProvider);
 
-    await fetch('http://localhost:5000/api/users', {
+    await fetch('https://okart-backend-li2v.onrender.com/api/users', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

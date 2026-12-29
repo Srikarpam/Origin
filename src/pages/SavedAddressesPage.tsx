@@ -44,7 +44,7 @@ const SavedAddressesPage = () => {
         }
 
         const response = await fetch(
-          `http://localhost:5000/api/users/${user.uid}/addresses`
+          `https://okart-backend-li2v.onrender.com/api/users/${user.uid}/addresses`
         );
 
         const data = await response.json();
@@ -88,7 +88,7 @@ const SavedAddressesPage = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/${user.uid}/addresses/${addressId}`,
+        `https://okart-backend-li2v.onrender.com/api/users/${user.uid}/addresses/${addressId}`,
         {
           method: "DELETE",
         }

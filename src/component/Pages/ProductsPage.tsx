@@ -46,7 +46,7 @@ const ProductsPage = () => {
         setError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/products"
+          "https://okart-backend-li2v.onrender.com/api/products"
         );
 
         if (!response.ok) {

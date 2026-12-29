@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { auth } from "../lib/firebase";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+  import.meta.env.VITE_API_URL || "https://okart-backend-li2v.onrender.com/api"
 ).replace(/\/$/, "");
 
 interface OrderItem {
