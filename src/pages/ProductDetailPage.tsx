@@ -37,7 +37,7 @@ const ProductDetailPage = ({ user }: ProductDetailPageProps) => {
               
             </div>
             <p className="mt-2 text-stone-600">Origin: {product.origin}</p>
-            <p className="mt-6 text-sm leading-7 text-stone-600">{product.description}</p>
+            <p className="mt-6 text-sm leading-6 sm:leading-7 lg:leading-8 text-stone-600">{product.description}</p>
 
             <div className="mt-6 flex items-center gap-4">
               <label htmlFor="quantity" className="text-sm font-medium text-stone-700">Quantity</label>

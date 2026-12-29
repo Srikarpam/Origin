@@ -750,15 +750,28 @@ return (
                             </a>
                           )}
 
-                          {SUPPORT_EMAIL && (
-                            <a
-                              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("O-Kart Customer Support")}`}
-                              className="flex items-center gap-3 rounded-xl border border-gray-200 p-3 text-gray-700 hover:bg-gray-50"
-                            >
-                              <Mail size={20} />
-                              Email Support
-                            </a>
-                          )}
+{SUPPORT_EMAIL && (
+  <a
+    href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+      "O-Kart Customer Support"
+    )}`}
+    className="flex w-full items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-left text-gray-700 transition hover:border-blue-300 hover:bg-blue-100"
+  >
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white">
+      <Mail className="text-[#0B3154]" size={20} />
+    </div>
+
+    <div className="min-w-0 flex-1">
+      <p className="font-semibold text-[#0B3154]">
+        Email Support
+      </p>
+      <p className="mt-0.5 break-all text-xs text-gray-500">
+        {SUPPORT_EMAIL}
+      </p>
+    </div>
+  </a>
+)}
+
                         </div>
                       )}
                     </div>

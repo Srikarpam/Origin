@@ -627,25 +627,7 @@ const OrderHistoryPage = () => {
               </p>
             </div>
 
-            <div className="flex gap-3">
-              <div className="min-w-0 flex-1 md:flex-none bg-white/10 border border-white/15 backdrop-blur-sm rounded-2xl px-5 py-4">
-                <p className="text-xs text-blue-100/70 font-medium">
-                  Total Orders
-                </p>
-                <p className="text-3xl font-extrabold text-white mt-1">
-                  {orders.length}
-                </p>
-              </div>
-
-              <div className="min-w-0 flex-1 md:flex-none bg-[#F47721] rounded-2xl px-5 py-4 shadow-lg shadow-orange-950/20">
-                <p className="text-xs text-white/80 font-medium">
-                  Order Value
-                </p>
-                <p className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-                  {formatCurrency(totalSpent)}
-                </p>
-              </div>
-            </div>
+           
           </div>
         </div>
 

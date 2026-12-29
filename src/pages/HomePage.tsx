@@ -1,7 +1,7 @@
 
 import {  useEffect,useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
+import { Mail } from "lucide-react";
 import Navbar from "../component/HomePage/Navbar";
 
 import { useCart } from "../context/CartContext";
@@ -17,6 +17,7 @@ import productCloseup from "../assets/images/product-closeup.jpg";
 import bellamDryFruits from "../assets/images/bellam-dry-fruits.jpg";
 import atreyapuramOrigin from "../assets/images/atreyapuram-origin.jpg";
 import okartLogo from "../assets/images/okart-logo-transparent.png";
+
 interface ApiProduct {
   productId: string;
   name: string;
@@ -432,249 +433,329 @@ const cartCount = cart.reduce(
 
 
   
+
 {/* SRI NIDHI - OUR STORY JOURNEY */}
 
 <section
   id="our-story"
-  className="scroll-mt-24 overflow-hidden bg-[#FFFAF3] py-16 sm:py-20"
+  className="scroll-mt-24 overflow-hidden bg-[#FFFAF3] py-12 sm:py-16 lg:py-20"
 >
-  <div className="mx-auto max-w-6xl px-5 sm:px-8">
+  <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
-    {/* Heading */}
-    <div className="mx-auto mb-16 max-w-3xl text-center">
-      <span className="rounded-full bg-orange-100 px-5 py-2 text-sm font-bold text-[#F47721]">
+    {/* STORY HEADING */}
+    <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
+
+      <span className="inline-flex rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-extrabold tracking-[0.16em] text-[#F47721] sm:text-sm">
         THE STORY BEHIND THE SWEET
       </span>
 
-      <h2 className="mt-6 text-4xl font-extrabold leading-tight text-[#0B3154] sm:text-5xl">
+      <h2 className="mt-5 text-3xl font-extrabold leading-tight text-[#0B3154] sm:text-4xl lg:text-5xl">
         A Journey of
         <span className="block text-[#F47721]">
           Tradition & Taste
         </span>
       </h2>
 
-      <p className="mt-5 text-base leading-8 text-stone-600 sm:text-lg">
+      <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-stone-600 sm:text-base sm:leading-8">
         From the traditional streets of Atreyapuram to the
         delightful flavours of Sri Nidhi Putharekulu,
         discover the journey behind this beloved Andhra sweet.
       </p>
+
     </div>
 
-    {/* Journey map */}
+    {/* UNIFIED JOURNEY TIMELINE */}
     <div className="relative mx-auto max-w-5xl">
 
-      {/* Dotted journey line */}
-      <div className="absolute bottom-20 left-5 top-10 border-l-[3px] border-dashed border-orange-300 md:left-1/2 md:-translate-x-1/2" />
+      {/* Continuous timeline */}
+      <div className="absolute bottom-12 left-[15px] top-8 w-px border-l-2 border-dashed border-orange-300 sm:left-[23px]" />
 
-      <div className="space-y-14">
+      <div className="space-y-5 sm:space-y-7 lg:space-y-8">
 
-        {/* 01 - Origin */}
-        <div className="relative grid items-center gap-6 md:grid-cols-2 md:gap-16">
+        {/* MILESTONE 01 - ORIGIN */}
+        <article className="relative pl-9 sm:pl-14">
 
-          <div className="relative z-10 md:text-right">
-            <span className="text-sm font-extrabold tracking-widest text-[#F47721]">
-              MILESTONE 01
+          {/* Timeline node */}
+          <div className="absolute left-0 top-7 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#FFFAF3] bg-[#F47721] shadow-md sm:top-8 sm:h-12 sm:w-12">
+            <span className="text-[9px] font-extrabold text-white sm:text-xs">
+              01
             </span>
-
-            <h3 className="mt-2 text-2xl font-bold text-[#0B3154] sm:text-3xl">
-              The Origin
-            </h3>
-
-            <p className="mt-3 leading-8 text-stone-600">
-              Our journey begins in Atreyapuram, in the
-              Godavari region of Andhra Pradesh, a place
-              renowned for its delicate traditional
-              Pootharekulu.
-            </p>
-
-            <p className="mt-3 text-sm font-semibold text-[#F47721]">
-              Atreyapuram • East Godavari
-            </p>
           </div>
 
-          <div className="relative z-10 overflow-hidden rounded-3xl shadow-lg">
-            <img
-              src={atreyapuramOrigin}
-              alt="Traditional Pootharekulu preparation"
-              className="h-64 w-full object-cover sm:h-80"
-              loading="lazy"
-            />
+          <div className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2.5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6 sm:p-4 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
+
+            <div className="h-full min-h-[120px] overflow-hidden rounded-xl sm:min-h-[170px] lg:min-h-[190px]">
+              <img
+                src={atreyapuramOrigin}
+                alt="Atreyapuram, the origin of traditional Pootharekulu"
+                className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="py-2 pr-1 sm:py-3 sm:pr-4">
+
+              <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#F47721] sm:text-xs">
+                MILESTONE 01
+              </span>
+
+              <h3 className="mt-1.5 text-lg font-extrabold leading-tight text-[#0B3154] sm:text-2xl lg:text-3xl">
+                The Origin
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-stone-600 sm:mt-3 sm:text-sm sm:leading-7">
+                Our journey begins in Atreyapuram, in the
+                Godavari region of Andhra Pradesh, a place
+                renowned for its delicate traditional
+                Pootharekulu.
+              </p>
+
+              <p className="mt-2 text-[10px] font-bold text-[#F47721] sm:mt-3 sm:text-sm">
+                Atreyapuram • East Godavari
+              </p>
+
+            </div>
           </div>
-        </div>
+        </article>
 
-        {/* 02 - Preparation */}
-        <div className="relative grid items-center gap-6 md:grid-cols-2 md:gap-16">
+        {/* MILESTONE 02 - MAKING */}
+        <article className="relative pl-9 sm:pl-14">
 
-          <div className="relative z-10 order-2 overflow-hidden rounded-3xl shadow-lg md:order-1">
-            <img
-              src={makingProcess}
-              alt="Pootharekulu preparation workspace"
-              className="h-64 w-full object-cover sm:h-80"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="relative z-10 order-1 md:order-2">
-            <span className="text-sm font-extrabold tracking-widest text-[#F47721]">
-              MILESTONE 02
+          <div className="absolute left-0 top-7 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#FFFAF3] bg-[#F47721] shadow-md sm:top-8 sm:h-12 sm:w-12">
+            <span className="text-[9px] font-extrabold text-white sm:text-xs">
+              02
             </span>
-
-            <h3 className="mt-2 text-2xl font-bold text-[#0B3154] sm:text-3xl">
-              The Art of Making
-            </h3>
-
-            <p className="mt-3 leading-8 text-stone-600">
-              Pootharekulu begins with delicate rice sheets.
-              The traditional preparation requires skill and
-              patience to handle these incredibly thin layers.
-            </p>
-
-            <p className="mt-3 leading-8 text-stone-600">
-              Each layer is carefully prepared as part of
-              the craft that makes this sweet distinctive.
-            </p>
           </div>
-        </div>
 
-        {/* 03 - Product */}
-        <div className="relative grid items-center gap-6 md:grid-cols-2 md:gap-16">
+          <div className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2.5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6 sm:p-4 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
 
-          <div className="relative z-10 md:text-right">
-            <span className="text-sm font-extrabold tracking-widest text-[#F47721]">
-              MILESTONE 03
+            <div className="h-full min-h-[120px] overflow-hidden rounded-xl sm:min-h-[170px] lg:min-h-[190px]">
+              <img
+                src={makingProcess}
+                alt="Traditional Pootharekulu preparation process"
+                className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="py-2 pr-1 sm:py-3 sm:pr-4">
+
+              <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#F47721] sm:text-xs">
+                MILESTONE 02
+              </span>
+
+              <h3 className="mt-1.5 text-lg font-extrabold leading-tight text-[#0B3154] sm:text-2xl lg:text-3xl">
+                The Art of Making
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-stone-600 sm:mt-3 sm:text-sm sm:leading-7">
+                Pootharekulu begins with delicate rice sheets.
+                The traditional preparation requires skill and
+                patience to handle these incredibly thin layers.
+              </p>
+
+              <p className="mt-2 text-xs leading-5 text-stone-600 sm:mt-2 sm:text-sm sm:leading-7">
+                Each layer is carefully prepared as part of
+                the craft that makes this sweet distinctive.
+              </p>
+
+            </div>
+          </div>
+        </article>
+
+        {/* MILESTONE 03 - FILLINGS */}
+        <article className="relative pl-9 sm:pl-14">
+
+          <div className="absolute left-0 top-7 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#FFFAF3] bg-[#F47721] shadow-md sm:top-8 sm:h-12 sm:w-12">
+            <span className="text-[9px] font-extrabold text-white sm:text-xs">
+              03
             </span>
-
-            <h3 className="mt-2 text-2xl font-bold text-[#0B3154] sm:text-3xl">
-              A Delightful Filling
-            </h3>
-
-            <p className="mt-3 leading-8 text-stone-600">
-              From traditional sweet varieties to rich
-              dry-fruit combinations, different fillings
-              create delightful flavours and textures.
-            </p>
-
-            <p className="mt-3 text-sm font-semibold text-[#F47721]">
-              Sweetness • Ghee • Dry Fruits
-            </p>
           </div>
 
-          <div className="relative z-10 overflow-hidden rounded-3xl shadow-lg">
-            <img
-              src={dryFruitPootharekulu}
-              alt="Dry fruit Pootharekulu in a box"
-              className="h-64 w-full object-cover sm:h-80"
-              loading="lazy"
-            />
+          <div className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2.5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6 sm:p-4 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
+
+            <div className="h-full min-h-[120px] overflow-hidden rounded-xl sm:min-h-[170px] lg:min-h-[190px]">
+              <img
+                src={dryFruitPootharekulu}
+                alt="Dry fruit Pootharekulu in a box"
+                className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="py-2 pr-1 sm:py-3 sm:pr-4">
+
+              <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#F47721] sm:text-xs">
+                MILESTONE 03
+              </span>
+
+              <h3 className="mt-1.5 text-lg font-extrabold leading-tight text-[#0B3154] sm:text-2xl lg:text-3xl">
+                A Delightful Filling
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-stone-600 sm:mt-3 sm:text-sm sm:leading-7">
+                From traditional sweet varieties to rich
+                dry-fruit combinations, different fillings
+                create delightful flavours and textures.
+              </p>
+
+              <p className="mt-2 text-[10px] font-bold text-[#F47721] sm:mt-3 sm:text-sm">
+                Sweetness • Ghee • Dry Fruits
+              </p>
+
+            </div>
           </div>
-        </div>
+        </article>
 
-        {/* 04 - Sri Nidhi shop */}
-        <div className="relative grid items-center gap-6 md:grid-cols-2 md:gap-16">
+        {/* MILESTONE 04 - SRI NIDHI */}
+        <article className="relative pl-9 sm:pl-14">
 
-          <div className="relative z-10 order-2 overflow-hidden rounded-3xl shadow-xl md:order-1">
-            <img
-              src={srinidhiShop}
-              alt="Sri Nidhi Putharekulu shop in Atreyapuram"
-              className="h-64 w-full object-cover sm:h-80"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="relative z-10 order-1 md:order-2">
-            <span className="text-sm font-extrabold tracking-widest text-[#F47721]">
-              MILESTONE 04
+          <div className="absolute left-0 top-7 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#FFFAF3] bg-[#F47721] shadow-md sm:top-8 sm:h-12 sm:w-12">
+            <span className="text-[9px] font-extrabold text-white sm:text-xs">
+              04
             </span>
-
-            <h3 className="mt-2 text-2xl font-bold text-[#0B3154] sm:text-3xl">
-              Sri Nidhi Putharekulu
-            </h3>
-
-            <p className="mt-3 leading-8 text-stone-600">
-              Here is the Sri Nidhi Putharekulu shop in
-              Atreyapuram, captured in your photograph.
-              Its signboard and storefront give this
-              journey a real place and identity.
-            </p>
-
-            <p className="mt-3 text-sm font-semibold text-[#F47721]">
-              Sri Nidhi • Atreyapuram
-            </p>
           </div>
-        </div>
 
-        {/* 05 - O-Kart */}
-        <div className="relative z-10 rounded-3xl bg-[#0B3154] px-6 py-10 text-center shadow-xl sm:px-12">
+          <div className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2.5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6 sm:p-4 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
 
-          <span className="text-sm font-bold tracking-widest text-orange-300">
-            MILESTONE 05
-          </span>
+            <div className="h-full min-h-[120px] overflow-hidden rounded-xl sm:min-h-[170px] lg:min-h-[190px]">
+              <img
+                src={srinidhiShop}
+                alt="Sri Nidhi Putharekulu shop in Atreyapuram"
+                className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
 
-          <h3 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl">
-            From Their Origin,
-            <span className="block text-orange-300">
-              To Your Doorstep.
+            <div className="py-2 pr-1 sm:py-3 sm:pr-4">
+
+              <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#F47721] sm:text-xs">
+                MILESTONE 04
+              </span>
+
+              <h3 className="mt-1.5 text-lg font-extrabold leading-tight text-[#0B3154] sm:text-2xl lg:text-3xl">
+                Sri Nidhi Putharekulu
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-stone-600 sm:mt-3 sm:text-sm sm:leading-7">
+                Here is the Sri Nidhi Putharekulu shop in
+                Atreyapuram, captured in your photograph.
+                Its signboard and storefront give this
+                journey a real place and identity.
+              </p>
+
+              <p className="mt-2 text-[10px] font-bold text-[#F47721] sm:mt-3 sm:text-sm">
+                Sri Nidhi • Atreyapuram
+              </p>
+
+            </div>
+          </div>
+        </article>
+
+        {/* MILESTONE 05 - O-KART DESTINATION */}
+        <article className="relative pl-9 sm:pl-14">
+
+          <div className="absolute left-0 top-8 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[5px] border-[#FFFAF3] bg-[#F47721] shadow-md sm:top-10 sm:h-12 sm:w-12">
+            <span className="text-[9px] font-extrabold text-white sm:text-xs">
+              05
             </span>
-          </h3>
+          </div>
 
-          <p className="mx-auto mt-5 max-w-2xl leading-8 text-blue-100">
-            O-Kart brings you a collection inspired by the
-            flavours of Atreyapuram. Explore traditional
-            Pootharekulu and discover your favourite variety.
-          </p>
+          <div className="relative overflow-hidden rounded-2xl bg-[#0B3154] px-5 py-7 shadow-xl sm:rounded-3xl sm:px-10 sm:py-10 lg:px-14 lg:py-12">
 
-          <button
-            onClick={() => scrollToSection("varieties")}
-            className="mt-8 rounded-full bg-[#F47721] px-8 py-3.5 font-bold text-white transition hover:bg-orange-600"
-          >
-            Explore Pootharekulu →
-          </button>
+            {/* Decorative background elements */}
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full border border-white/10" />
+            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full border border-orange-300/20" />
 
-        </div>
+            <div className="relative z-10">
+
+              <span className="inline-flex rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[0.16em] text-orange-300 sm:text-xs">
+                THE JOURNEY CONTINUES
+              </span>
+
+              <h3 className="mt-4 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">
+                From Their Origin,
+                <span className="block text-orange-300">
+                  To Your Doorstep.
+                </span>
+              </h3>
+
+              <p className="mt-4 max-w-2xl text-xs leading-6 text-blue-100 sm:text-sm sm:leading-7">
+                O-Kart brings you a collection inspired by the
+                flavours of Atreyapuram. Explore traditional
+                Pootharekulu and discover your favourite variety.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection("varieties")}
+                className="mt-6 inline-flex items-center rounded-full bg-[#F47721] px-6 py-3 text-sm font-bold text-white shadow-md transition duration-300 hover:-translate-y-1 hover:bg-orange-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-offset-2 focus:ring-offset-[#0B3154]"
+              >
+                Explore Pootharekulu
+                <span className="ml-2">→</span>
+              </button>
+
+            </div>
+          </div>
+        </article>
+
       </div>
     </div>
 
-    {/* Product photo gallery */}
-    <div className="mt-20">
-      <div className="mb-8 text-center">
-        <span className="text-sm font-bold tracking-widest text-[#F47721]">
+    {/* PRODUCT PHOTO GALLERY */}
+    <div className="mx-auto mt-12 max-w-5xl sm:mt-16 lg:mt-20">
+
+      <div className="mb-6 text-center sm:mb-8">
+
+        <span className="text-xs font-extrabold tracking-[0.18em] text-[#F47721] sm:text-sm">
           A GLIMPSE OF THE FLAVOURS
         </span>
 
-        <h3 className="mt-3 text-3xl font-bold text-[#0B3154]">
+        <h3 className="mt-2 text-2xl font-extrabold text-[#0B3154] sm:text-3xl">
           Made to Delight
         </h3>
+
+        <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-stone-600 sm:text-sm">
+          A closer look at the delicate textures and delightful
+          varieties of traditional Pootharekulu.
+        </p>
+
       </div>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
 
-        <img
-          src={productSingle}
-          alt="Pootharekulu product"
-          className="h-52 w-full rounded-2xl object-cover shadow-sm sm:h-64"
-          loading="lazy"
-        />
+        <div className="group overflow-hidden rounded-xl shadow-sm sm:rounded-2xl">
+          <img
+            src={productSingle}
+            alt="Traditional Pootharekulu product"
+            className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
 
-        <img
-          src={productCloseup}
-          alt="Pootharekulu close-up"
-          className="h-52 w-full rounded-2xl object-cover shadow-sm sm:h-64"
-          loading="lazy"
-        />
+        <div className="group overflow-hidden rounded-xl shadow-sm sm:rounded-2xl">
+          <img
+            src={productCloseup}
+            alt="Close-up of Pootharekulu"
+            className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
 
-        <img
-          src={bellamDryFruits}
-          alt="Bellam dry fruits Pootharekulu"
-          className="col-span-2 h-52 w-full rounded-2xl object-cover shadow-sm sm:h-64 md:col-span-1"
-          loading="lazy"
-        />
+        <div className="group overflow-hidden rounded-xl shadow-sm sm:rounded-2xl">
+          <img
+            src={bellamDryFruits}
+            alt="Bellam dry fruits Pootharekulu"
+            className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
 
       </div>
     </div>
 
   </div>
 </section>
-
 
 {/* PREMIUM O-KART FOOTER */}
 <footer className="relative overflow-hidden bg-[#082D50] text-white">
@@ -891,6 +972,29 @@ const cartCount = cart.reduce(
           </button>
 
         </div>
+
+
+{/* OFFICIAL CUSTOMER SUPPORT EMAIL */}
+<a
+  href="mailto:okartorigin@gmail.com?subject=O-Kart%20Customer%20Support"
+  className="group mt-4 flex w-full items-center gap-3 rounded-xl border border-orange-300/20 bg-white/[0.05] p-3 transition hover:border-orange-300/50 hover:bg-white/[0.10]"
+>
+  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F47721]/15">
+    <Mail size={19} className="text-orange-300" />
+  </div>
+
+  <div className="min-w-0">
+    <p className="text-xs font-semibold text-orange-300">
+      Email Support
+    </p>
+
+    <p className="mt-1 break-all text-sm text-blue-100 transition group-hover:text-white">
+      okartorigin@gmail.com
+    </p>
+  </div>
+</a>
+
+
 
         {/* Customer care highlight */}
         <div className="mt-7 rounded-xl border border-white/10 bg-white/[0.05] p-4">
