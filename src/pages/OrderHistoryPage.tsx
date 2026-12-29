@@ -351,9 +351,7 @@ const OrderHistoryPage = () => {
     ).length;
   };
 
-  const totalSpent = orders
-    .filter((order) => normalizeStatus(order.status) !== "cancelled")
-    .reduce((total, order) => total + Number(order.total || 0), 0);
+  
 
   // --------------------------------------------------
   // ORDER ACTIONS
