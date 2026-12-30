@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../component/HomePage/Navbar";
 import { auth } from "../lib/firebase";
+import { products as localProducts } from "../data/products";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "https://okart-backend-li2v.onrender.com/api"
@@ -20,6 +21,7 @@ interface ProductIssue {
   productId: string;
   productName: string;
   productImage: string;
+    evidenceImage?: string;
   issueType: string;
   customer?: {
     fullName?: string;
@@ -31,7 +33,13 @@ interface ProductIssue {
   createdAt: string;
   updatedAt?: string;
 }
+const getIssueProductImage = (issue: ProductIssue) => {
+  const localProduct = localProducts.find(
+    (product) => String(product.id) === String(issue.productId)
+  );
 
+  return issue.productImage || localProduct?.image;
+};
 const statusStyles: Record<
   ProductIssueStatus,
   { badge: string; dot: string; label: string }
@@ -374,9 +382,9 @@ const MyReportedIssuesPage = () => {
                       {/* PRODUCT INFORMATION */}
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-[#F7F8FA]">
-                          {issue.productImage ? (
-                            <img
-                              src={issue.productImage}
+                        {getIssueProductImage(issue) ? (
+  <img
+    src={getIssueProductImage(issue) || ""}
                               alt={issue.productName || "Reported product"}
                               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                               onError={(event) => {
@@ -435,6 +443,37 @@ const MyReportedIssuesPage = () => {
                           </p>
                         </div>
                       </div>
+
+{/* CUSTOMER UPLOADED EVIDENCE */}
+{issue.evidenceImage && (
+  <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/40 p-4">
+    <h4 className="font-bold text-[#082D50]">
+      Your Uploaded Evidence
+    </h4>
+
+    <p className="mt-1 text-xs text-slate-500">
+      Photo submitted with your complaint.
+    </p>
+
+    <a
+      href={issue.evidenceImage}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-3 inline-block"
+    >
+      <img
+        src={issue.evidenceImage}
+        alt="Customer uploaded issue evidence"
+        className="h-40 w-40 rounded-xl border border-orange-200 bg-white object-cover"
+        loading="lazy"
+      />
+    </a>
+
+    <p className="mt-2 text-xs text-orange-700">
+      Click the photo to view full size.
+    </p>
+  </div>
+)}
 
                       {/* STATUS UPDATE */}
                       <div className="mt-6">

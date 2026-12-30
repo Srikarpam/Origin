@@ -1,7 +1,68 @@
 
 const express = require("express");
-
+const multer = require("multer");
+const cloudinary = require("../config/cloudinary");
+const { Readable } = require("stream");
 const router = express.Router();
+
+// --------------------------------------------------
+// CUSTOMER EVIDENCE IMAGE UPLOAD
+// --------------------------------------------------
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // Maximum 5 MB
+  },
+  fileFilter: (req, file, callback) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(
+        new Error("Only JPG, PNG and WEBP images are allowed.")
+      );
+    }
+
+    callback(null, true);
+  },
+});
+
+const handleEvidenceUpload = (req, res, next) => {
+  upload.single("evidenceImage")(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || "Invalid image upload.",
+      });
+    }
+
+    next();
+  });
+};
+
+const uploadEvidenceToCloudinary = (buffer) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "okart/issue-evidence",
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        resolve(result.secure_url);
+      }
+    );
+
+    Readable.from(buffer).pipe(stream);
+  });
+};
 
 const ProductIssue = require("../models/ProductIssue");
 const Order = require("../models/Order");
@@ -33,10 +94,15 @@ const verifyAdmin = (req, res, next) => {
 // POST /api/product-issues
 // --------------------------------------------------
 
-router.post("/", verifyFirebaseToken, async (req, res) => {
+router.post("/", verifyFirebaseToken,handleEvidenceUpload, async (req, res) => {
   try {
-    const { orderId, productId, issueType } = req.body || {};
-
+    const { orderId, productId, issueType,description = "" } = req.body || {};
+if (!req.file) {
+  return res.status(400).json({
+    success: false,
+    message: "Please upload an evidence photo before submitting your issue.",
+  });
+}
     const allowedIssues = [
       "Damaged Item",
       "Wrong Item",
@@ -111,12 +177,17 @@ router.post("/", verifyFirebaseToken, async (req, res) => {
       });
     }
 
-   const productIssue = await ProductIssue.create({
+const evidenceImage = await uploadEvidenceToCloudinary(
+  req.file.buffer
+);
+
+const productIssue = await ProductIssue.create({
   userId: req.user.uid,
   orderId: order._id,
   productId: item.id,
   productName: item.name,
   productImage: item.image || "",
+  evidenceImage,
   issueType,
   description: description.trim(),
   customer: {

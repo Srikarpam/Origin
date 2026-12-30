@@ -62,6 +62,7 @@ interface ProductIssue {
   productId?: string;
   productName: string;
   productImage?: string;
+   evidenceImage?: string;
   issueType: string;
   name?: string;
   customerName?: string;
@@ -1502,16 +1503,43 @@ function AdminSupportDashboard() {
 
                           {/* REPORTED ISSUE */}
 
-                          <td className="p-4">
-                            <span className="inline-block rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-700">
-                              {issue.issueType}
-                            </span>
-                            {issue.adminNote && (
-                              <p className="mt-2 max-w-xs text-xs text-gray-500">
-                                Admin note: {issue.adminNote}
-                              </p>
-                            )}
-                          </td>
+<td className="p-4">
+  <span className="inline-block rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-700">
+    {issue.issueType}
+  </span>
+
+  {issue.evidenceImage && (
+    <div className="mt-3">
+      <p className="mb-2 text-xs font-semibold text-gray-600">
+        Customer Evidence
+      </p>
+
+      <a
+        href={issue.evidenceImage}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src={issue.evidenceImage}
+          alt="Customer uploaded issue evidence"
+          className="h-20 w-20 rounded-lg border border-orange-200 object-cover"
+          loading="lazy"
+        />
+      </a>
+
+      <p className="mt-1 text-xs text-gray-400">
+        Click to enlarge
+      </p>
+    </div>
+  )}
+
+  {issue.adminNote && (
+    <p className="mt-2 max-w-xs text-xs text-gray-500">
+      Admin note: {issue.adminNote}
+    </p>
+  )}
+</td>
+
 
                           {/* DATE */}
 

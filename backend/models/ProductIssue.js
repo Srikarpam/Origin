@@ -30,6 +30,10 @@ const productIssueSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    evidenceImage: {
+  type: String,
+  default: "",
+},
 
     issueType: {
       type: String,

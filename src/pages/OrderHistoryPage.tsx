@@ -134,7 +134,8 @@ const OrderHistoryPage = () => {
   const [issueSubmitting, setIssueSubmitting] = useState(false);
   const [issueMessage, setIssueMessage] = useState("");
   const [issueError, setIssueError] = useState("");
-
+const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+const [evidencePreview, setEvidencePreview] = useState("");
   // --------------------------------------------------
   // FETCH ORDERS
   // --------------------------------------------------
@@ -237,7 +238,19 @@ const OrderHistoryPage = () => {
       window.clearInterval(intervalId);
     };
   }, []);
+useEffect(() => {
+  if (!evidenceFile) {
+    setEvidencePreview("");
+    return;
+  }
 
+  const previewUrl = URL.createObjectURL(evidenceFile);
+  setEvidencePreview(previewUrl);
+
+  return () => {
+    URL.revokeObjectURL(previewUrl);
+  };
+}, [evidenceFile]);
   // --------------------------------------------------
   // HELPERS
   // --------------------------------------------------
@@ -454,6 +467,7 @@ const OrderHistoryPage = () => {
     setIssueDescription("");
     setIssueMessage("");
     setIssueError("");
+    setEvidenceFile(null);
   };
 
   const closeIssueModal = () => {
@@ -464,11 +478,42 @@ const OrderHistoryPage = () => {
     setIssueDescription("");
     setIssueMessage("");
     setIssueError("");
+    setEvidenceFile(null);
   };
+const handleEvidenceChange = (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
 
+  if (!file) return;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    setIssueError("Please upload a JPG, PNG or WEBP image.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setIssueError("Image size must be 5 MB or smaller.");
+    event.target.value = "";
+    return;
+  }
+
+  setEvidenceFile(file);
+  setIssueError("");
+};
   const handleSubmitIssue = async () => {
     if (!issueModal || !selectedIssue || issueSubmitting) return;
-
+    if (!evidenceFile) {
+  setIssueError("Please upload an evidence photo before submitting.");
+  return;
+}
     if (selectedIssue === "Other" && !issueDescription.trim()) {
       setIssueError("Please describe your issue before submitting.");
       return;
@@ -494,19 +539,21 @@ const OrderHistoryPage = () => {
 
       const token = await user.getIdToken();
 
-      const response = await fetch(`${API_URL}/product-issues`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          orderId: issueModal.order._id,
-          productId: issueModal.item.id,
-          issueType: selectedIssue,
-          description: issueDescription.trim(),
-        }),
-      });
+      const formData = new FormData();
+
+formData.append("orderId", issueModal.order._id);
+formData.append("productId", issueModal.item.id);
+formData.append("issueType", selectedIssue);
+formData.append("description", issueDescription.trim());
+formData.append("evidenceImage", evidenceFile);
+
+const response = await fetch(`${API_URL}/product-issues`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
 
       const data = await response.json().catch(() => ({}));
 
@@ -519,6 +566,7 @@ const OrderHistoryPage = () => {
       setIssueMessage(
         data.message || "Your issue has been submitted successfully."
       );
+      setEvidenceFile(null);
 
       setSelectedIssue("");
       setIssueDescription("");
@@ -1461,6 +1509,56 @@ const OrderHistoryPage = () => {
                     : "Adding more details is optional but can help us resolve your issue faster."}
                 </p>
               </div>
+{/* Mandatory Evidence Photo Upload */}
+<div className="mt-6">
+  <label
+    htmlFor="issue-evidence"
+    className="block text-sm font-semibold text-gray-800 mb-2"
+  >
+    Upload Evidence Photo <span className="text-red-500">*</span>
+  </label>
+
+  <p className="text-xs text-gray-500 mb-3">
+    Please upload a photo showing the issue. JPG, PNG or WEBP.
+    Maximum file size: 5 MB.
+  </p>
+
+  <input
+    id="issue-evidence"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={handleEvidenceChange}
+    disabled={issueSubmitting}
+    className="block w-full text-sm text-gray-600
+      file:mr-4 file:rounded-lg file:border-0
+      file:bg-orange-50 file:px-4 file:py-2
+      file:text-sm file:font-semibold file:text-orange-700
+      hover:file:bg-orange-100"
+  />
+
+  {evidencePreview && (
+    <div className="mt-4">
+      <p className="text-sm font-medium text-gray-700 mb-2">
+        Selected Evidence Photo
+      </p>
+
+      <img
+        src={evidencePreview}
+        alt="Evidence preview"
+        className="h-40 w-40 rounded-lg object-cover border border-gray-200"
+      />
+
+      <button
+        type="button"
+        onClick={() => setEvidenceFile(null)}
+        disabled={issueSubmitting}
+        className="mt-2 block text-sm font-medium text-red-600 hover:text-red-700"
+      >
+        Remove Photo
+      </button>
+    </div>
+  )}
+</div>
 
               {/* ERROR MESSAGE */}
               {issueError && (
@@ -1495,6 +1593,7 @@ const OrderHistoryPage = () => {
                   disabled={
                     !selectedIssue ||
                     issueSubmitting ||
+                     !evidenceFile ||
                     (selectedIssue === "Other" && !issueDescription.trim())
                   }
                   className="flex-1 px-5 py-3.5 rounded-xl bg-[#F47721] hover:bg-[#df6818] text-white font-extrabold text-sm shadow-md shadow-orange-500/15 transition disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none disabled:cursor-not-allowed"
