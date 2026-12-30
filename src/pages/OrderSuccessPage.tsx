@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { auth } from "../lib/firebase";
 import okartLogo from "../assets/images/okart-logo-transparent.png";
+import { products as localProducts } from "../data/products";
 interface OrderItem {
   id: string;
   name: string;
@@ -332,40 +333,48 @@ const OrderSuccessPage = () => {
             </div>
 
             <div className="mt-6 divide-y divide-gray-100">
-              {order.items?.map((item, index) => (
-                <div
-                  key={`${item.id}-${index}`}
-                  className="flex items-center gap-4 py-5 first:pt-0 last:pb-2"
-                >
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-20 w-20 rounded-2xl border border-gray-100 bg-orange-50 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-orange-50 text-3xl">
-                      🍬
-                    </div>
-                  )}
+            {order.items?.map((item, index) => {
+  const localProduct = localProducts.find(
+    (product) => String(product.id) === String(item.id)
+  );
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-gray-900">
-                      {item.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Quantity: {item.quantity}
-                    </p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      {formatPrice(item.price)} each
-                    </p>
-                  </div>
+  const productImage = item.image || localProduct?.image;
 
-                  <p className="whitespace-nowrap font-bold text-gray-900">
-                    {formatPrice(item.price * item.quantity)}
-                  </p>
-                </div>
-              ))}
+  return (
+    <div
+      key={`${item.id}-${index}`}
+      className="flex items-center gap-4 py-5 first:pt-0 last:pb-2"
+    >
+      {productImage ? (
+        <img
+          src={productImage}
+          alt={item.name}
+          className="h-20 w-20 rounded-2xl border border-gray-100 bg-orange-50 object-cover"
+        />
+      ) : (
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-orange-50 text-3xl">
+          🍬
+        </div>
+      )}
+
+      <div className="min-w-0 flex-1">
+        <h3 className="font-bold text-gray-900">
+          {item.name}
+        </h3>
+        <p className="mt-1 text-sm text-gray-500">
+          Quantity: {item.quantity}
+        </p>
+        <p className="mt-1 text-sm text-gray-500">
+          {formatPrice(item.price)} each
+        </p>
+      </div>
+
+      <p className="whitespace-nowrap font-bold text-gray-900">
+        {formatPrice(item.price * item.quantity)}
+      </p>
+    </div>
+  );
+})}
             </div>
 
             <div className="mt-5 space-y-3 border-t border-dashed border-gray-200 pt-5">
