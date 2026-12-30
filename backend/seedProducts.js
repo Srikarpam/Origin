@@ -125,18 +125,20 @@ async function seedProducts() {
       updateOne: {
         filter: { productId: product.productId },
         update: {
-          $set: {
-            ...product,
-            isAvailable: true,
-            offer: {
-              campaignName: "",
-              discountPercent: 0,
-              startAt: null,
-              endAt: null,
-              isActive: false,
-            },
-          },
-        },
+  $set: {
+    ...product,
+    isAvailable: true,
+  },
+  $setOnInsert: {
+    offer: {
+      campaignName: "",
+      discountPercent: 0,
+      startAt: null,
+      endAt: null,
+      isActive: false,
+    },
+  },
+},
         upsert: true,
       },
     }));

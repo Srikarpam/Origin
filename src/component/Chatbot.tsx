@@ -46,8 +46,7 @@ const SUPPORT_WHATSAPP =
   import.meta.env.VITE_OKART_SUPPORT_WHATSAPP || "";
 
 const SUPPORT_EMAIL =
-  import.meta.env.VITE_OKART_SUPPORT_EMAIL || "";
-
+  import.meta.env.VITE_OKART_SUPPORT_EMAIL || "okartorigin@gmail.com";
 const questions = [
   "Explore Pootharekulu varieties",
   "Ingredients & freshness",
