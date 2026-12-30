@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../lib/firebase";
+import { products as localProducts } from "../data/products";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "https://okart-backend-li2v.onrender.com/api"
@@ -15,6 +16,13 @@ interface OrderItem {
   quantity: number;
   _id?: string;
 }
+const getProductImage = (item: OrderItem): string | undefined => {
+  const localProduct = localProducts.find(
+    (product) => String(product.id) === String(item.id)
+  );
+
+  return item.image || localProduct?.image;
+};
 
 interface Order {
   _id: string;
@@ -782,9 +790,9 @@ const OrderHistoryPage = () => {
                                 index > 0 ? "-ml-5" : ""
                               }`}
                             >
-                              {item.image ? (
-                                <img
-                                  src={item.image}
+                              {getProductImage(item) ? (
+  <img
+    src={getProductImage(item) || ""}
                                   alt={item.name}
                                   className="w-full h-full object-cover"
                                 />
@@ -1043,9 +1051,9 @@ const OrderHistoryPage = () => {
                               className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#F7F9FC] border border-gray-100"
                             >
                               <div className="w-20 h-20 rounded-xl overflow-hidden bg-white border border-gray-100 shrink-0">
-                                {item.image ? (
-                                  <img
-                                    src={item.image}
+                               {getProductImage(item) ? (
+  <img
+    src={getProductImage(item) || ""}
                                     alt={item.name}
                                     className="w-full h-full object-cover"
                                   />
@@ -1319,9 +1327,9 @@ const OrderHistoryPage = () => {
               {/* PRODUCT INFORMATION */}
               <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-[#F7F9FC] p-4 mb-6">
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-white border border-gray-100 shrink-0">
-                  {issueModal.item.image ? (
-                    <img
-                      src={issueModal.item.image}
+                  {getProductImage(issueModal.item) ? (
+  <img
+    src={getProductImage(issueModal.item) || ""}
                       alt={issueModal.item.name}
                       className="w-full h-full object-cover"
                     />
